@@ -21,7 +21,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class ReDeadEntity extends Monster implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin()
@@ -34,10 +37,20 @@ public final class ReDeadEntity extends Monster implements GeoEntity {
             .thenPlay("animation.redead.attack");
     private static final RawAnimation DEATH = RawAnimation.begin()
             .thenPlay("animation.redead.death");
+    private static final RawAnimation GRAB = RawAnimation.begin()
+            .thenLoop("animation.redead.riding");
+
+    private static final int GRAB_DURATION_TICKS = 30 * 20;
+    private static final int GRAB_COOLDOWN_TICKS = 80;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int screamCooldown;
     private int screamTicks;
+    private int grabTicks;
+    private int grabCooldown;
+    private double grabX;
+    private double grabY;
+    private double grabZ;
 
     public ReDeadEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -81,13 +94,102 @@ public final class ReDeadEntity extends Monster implements GeoEntity {
             }
         }
 
+        if (this.grabCooldown > 0) {
+            this.grabCooldown--;
+        }
+
+        if (this.grabTicks > 0) {
+            this.tickGrab();
+            return;
+        }
+
         LivingEntity target = this.getTarget();
+        if (target instanceof Player player && this.grabCooldown == 0
+                && player.isAlive() && !player.isSpectator()
+                && this.distanceToSqr(player) <= 9.0D) {
+            this.startGrab(player);
+            return;
+        }
+
         if (target instanceof Player && this.distanceToSqr(target) <= 36.0D && this.screamCooldown == 0) {
             this.screamCooldown = 100;
             this.screamTicks = 12;
             this.setAggressive(true);
             this.playSound(ReDeadSounds.SCREAM, 1.0F, 0.9F);
         }
+    }
+
+    private void startGrab(Player player) {
+        this.grabTicks = GRAB_DURATION_TICKS;
+        this.grabX = player.getX();
+        this.grabY = player.getY();
+        this.grabZ = player.getZ();
+        this.setAggressive(false);
+        this.getNavigation().stop();
+        this.playSound(ReDeadSounds.HUMP, 1.0F, 1.0F);
+        this.applyGrabEffects(player);
+        this.lockVictim(player);
+        this.attachTo(player);
+    }
+
+    private void tickGrab() {
+        LivingEntity target = this.getTarget();
+        if (!(target instanceof Player player) || !player.isAlive() || player.isSpectator()
+                || player.isRemoved() || this.isDeadOrDying()
+                || this.distanceToSqr(player) > 36.0D) {
+            this.stopGrab();
+            return;
+        }
+
+        this.grabTicks--;
+        if (this.grabTicks <= 0) {
+            this.stopGrab();
+            return;
+        }
+
+        this.getNavigation().stop();
+        this.lockVictim(player);
+        this.attachTo(player);
+
+        if (this.grabTicks % 20 == 0) {
+            this.applyGrabEffects(player);
+        }
+    }
+
+    private void lockVictim(Player player) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        player.teleportTo(this.grabX, this.grabY, this.grabZ);
+    }
+
+    private void attachTo(Player player) {
+        double radians = Math.toRadians(player.getYRot());
+        double x = player.getX() - Math.sin(radians) * 0.7D;
+        double z = player.getZ() + Math.cos(radians) * 0.7D;
+        this.setPos(x, player.getY(), z);
+        this.setYRot(player.getYRot() + 180.0F);
+        this.setXRot(0.0F);
+        this.yBodyRot = this.getYRot();
+        this.yHeadRot = this.getYRot();
+        this.setDeltaMovement(Vec3.ZERO);
+        this.getLookControl().setLookAt(player, 30.0F, 30.0F);
+    }
+
+    private void applyGrabEffects(Player player) {
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 4, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 60, 4, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1, false, false, true));
+    }
+
+    private void stopGrab() {
+        this.grabTicks = 0;
+        this.grabCooldown = GRAB_COOLDOWN_TICKS;
+        LivingEntity target = this.getTarget();
+        if (target instanceof Player player) {
+            player.setDeltaMovement(Vec3.ZERO);
+        }
+        this.setAggressive(false);
+        this.setTarget(null);
     }
 
     @Override
@@ -111,6 +213,9 @@ public final class ReDeadEntity extends Monster implements GeoEntity {
             ReDeadEntity entity = state.animatable();
             if (entity.isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
+            }
+            if (entity.grabTicks > 0) {
+                return state.setAndContinue(GRAB);
             }
             if (entity.isAggressive()) {
                 return state.setAndContinue(ATTACK);
