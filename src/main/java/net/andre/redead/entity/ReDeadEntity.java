@@ -164,8 +164,8 @@ public final class ReDeadEntity extends Monster implements GeoEntity {
 
     private void attachTo(Player player) {
         double radians = Math.toRadians(player.getYRot());
-        double x = player.getX() + Math.sin(radians) * 0.7D;
-        double z = player.getZ() - Math.cos(radians) * 0.7D;
+        double x = player.getX() + Math.sin(radians) * 0.1D;
+        double z = player.getZ() - Math.cos(radians) * 0.1D;
         this.setPos(x, player.getY(), z);
         this.setYRot(player.getYRot());
         this.setXRot(0.0F);
