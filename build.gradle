@@ -21,6 +21,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     implementation "com.geckolib:geckolib-fabric-26.3:${project.geckolib_version}"
+    include "com.geckolib:geckolib-fabric-26.3:${project.geckolib_version}"
 }
 
 def modVersion = project.version.toString()
