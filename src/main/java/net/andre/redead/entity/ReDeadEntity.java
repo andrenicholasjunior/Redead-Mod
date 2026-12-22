@@ -107,17 +107,18 @@ public final class ReDeadEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "redead_main", 0, state -> {
-            if (this.isDeadOrDying()) {
+        controllers.add(new AnimationController<ReDeadEntity>("redead_main", 0, state -> {
+            ReDeadEntity entity = state.animatable();
+            if (entity.isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (this.isAggressive()) {
+            if (entity.isAggressive()) {
                 return state.setAndContinue(ATTACK);
             }
-            if (this.getDeltaMovement().horizontalDistanceSqr() > 0.0004D) {
+            if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004D) {
                 return state.setAndContinue(WALKING);
             }
-            if (this.getTarget() == null) {
+            if (entity.getTarget() == null) {
                 return state.setAndContinue(RESTING);
             }
             return state.setAndContinue(IDLE);
