@@ -1,0 +1,32 @@
+{
+  "entity.redead.moan": {
+    "sounds": [
+      { "name": "redead:entity/redead/moan", "volume": 0.7, "pitch": 0.9 }
+    ]
+  },
+  "entity.redead.scream": {
+    "sounds": [
+      { "name": "redead:entity/redead/scream", "volume": 1.0 }
+    ]
+  },
+  "entity.redead.hit": {
+    "sounds": [
+      { "name": "redead:entity/redead/hit", "volume": 0.8 }
+    ]
+  },
+  "entity.redead.die": {
+    "sounds": [
+      { "name": "redead:entity/redead/die", "volume": 0.9 }
+    ]
+  },
+  "entity.redead.hump": {
+    "sounds": [
+      { "name": "redead:entity/redead/hump", "volume": 0.8 }
+    ]
+  },
+  "entity.redead.freeze": {
+    "sounds": [
+      { "name": "redead:entity/redead/freeze", "volume": 0.8 }
+    ]
+  }
+}

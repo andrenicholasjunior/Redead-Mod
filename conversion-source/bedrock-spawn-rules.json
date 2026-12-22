@@ -1,0 +1,137 @@
+{
+  "format_version": "1.11.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "88:redead",
+      "population_control": "monster"
+    },
+    "conditions": [
+      {
+        "minecraft:entity_spawned": {
+          "event": "redead:natural_spawn"
+        },
+        "minecraft:spawns_underground": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": false
+        },
+        "minecraft:difficulty_filter": {
+          "min": "easy",
+          "max": "hard"
+        },
+        "minecraft:weight": {
+          "default": 40
+        },
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "operator": "==",
+          "value": "soulsand_valley"
+        },
+        "minecraft:herd": {
+          "min_size": 2,
+          "max_size": 3
+        }
+      },
+      {
+        "minecraft:entity_spawned": {
+          "event": "redead:natural_spawn"
+        },
+        "minecraft:spawns_underground": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:height_filter": {
+          "min": -64,
+          "max": 15
+        },
+        "minecraft:difficulty_filter": {
+          "min": "easy",
+          "max": "hard"
+        },
+        "minecraft:weight": {
+          "default": 60
+        },
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "operator": "!=",
+          "value": "desert"
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 3
+        }
+      },
+      {
+        "minecraft:entity_spawned": {
+          "event": "redead:natural_spawn"
+        },
+        "minecraft:spawns_underground": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:difficulty_filter": {
+          "min": "easy",
+          "max": "hard"
+        },
+        "minecraft:weight": {
+          "default": 30
+        },
+        "minecraft:biome_filter": {
+          "all_of": [
+            {
+              "test": "has_biome_tag",
+              "value": "mesa"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "desert"
+            }
+          ]
+        },
+        "minecraft:density_limit": {
+          "underground": 5
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 2
+        }
+      },
+      {
+        "minecraft:entity_spawned": {
+          "event": "redead:natural_spawn"
+        },
+        "minecraft:spawns_underground": {},
+        "minecraft:spawns_on_block_filter": [
+          {
+            "name": "minecraft:nether_brick"
+          },
+          {
+            "name": "minecraft:red_nether_brick"
+          }
+        ],
+        "minecraft:spawns_in_structure": true,
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "operator": "==",
+          "value": "nether"
+        },
+        "minecraft:difficulty_filter": {
+          "min": "easy",
+          "max": "hard"
+        },
+        "minecraft:weight": {
+          "default": 70
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 2
+        }
+      }
+    ]
+  }
+}

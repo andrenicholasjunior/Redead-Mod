@@ -1,0 +1,5 @@
+pack.name=REDEADbyREXCRAFT88 BP
+pack.description=
+entity.88:redead.name=ReDead
+item.spawn_egg.entity.88:redead.name=ReDead Spawn Egg
+item.88:redead_mask=ReDead Mask

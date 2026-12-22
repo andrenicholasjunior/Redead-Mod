@@ -1,0 +1,126 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.redead": {
+			"initial_state": "resting",
+			"states": {
+				"resting": {
+					"animations": [
+						"resting"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"rise": "query.property('88:redead_state')!='resting'"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"rise": {
+					"animations": [
+						"rise"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"idle": "query.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"idle": {
+					"animations": [
+						"idle"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"resting": "query.property('88:redead_state')=='resting'"
+						},
+						{
+							"screaming": "query.property('88:redead_state')=='screaming'"
+						},
+						{
+							"riding": "query.property('88:redead_state')=='latching'"
+						},
+						{
+							"walking": "query.modified_move_speed>0.01"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"screaming": {
+					"animations": [
+						"idle"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"idle": "query.property('88:redead_state')!='screaming'"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"walking": {
+					"animations": [
+						"walking"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"riding": "query.property('88:redead_state')=='latching'"
+						},
+						{
+							"idle": "query.modified_move_speed<=0.01"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"riding": {
+					"animations": [
+						"riding"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"dismount": "query.property('88:redead_state')!='latching'"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"dismount": {
+					"animations": [
+						"dismount"
+					],
+					"transitions": [
+						{
+							"death": "query.property('88:redead_state')=='downed'||!query.is_alive"
+						},
+						{
+							"idle": "query.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"death": {
+					"animations": [
+						"death"
+					],
+					"transitions": []
+				}
+			}
+		}
+	}
+}

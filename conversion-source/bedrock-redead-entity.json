@@ -1,0 +1,1116 @@
+{
+	"format_version": "1.19.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "88:redead",
+			"is_summonable": true,
+			"is_spawnable": true,
+			"scripts": {
+				"animate": [
+					{
+						"latching_tp": "query.property('88:redead_state')=='latching'"
+					},
+					{
+						"death_cleanup": "query.property('88:redead_state')=='downed'"
+					}
+				]
+			},
+			"animations": {
+				"latching_tp": "animation.redead.latching_tp",
+				"death_cleanup": "animation.redead.death_cleanup"
+			},
+			"properties": {
+				"88:redead_state": {
+					"type": "enum",
+					"values": [
+						"resting",
+						"wandering",
+						"screaming",
+						"approaching",
+						"latching",
+						"downed",
+						"attacking"
+					],
+					"default": "resting",
+					"client_sync": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"zombie",
+					"undead",
+					"monster",
+					"mob",
+					"redead"
+				]
+			},
+			"minecraft:knockback_resistance": {
+				"value": 0.7
+			},
+			"minecraft:breathable": {
+				"breathes_lava": false,
+				"breathes_water": false,
+				"suffocate_time": 0,
+				"total_supply": 15
+			},
+			"minecraft:attack": {
+				"damage": 0
+			},
+			"minecraft:health": {
+				"max": 60,
+				"value": 60
+			},
+			"minecraft:movement": {
+				"value": 0.35
+			},
+			"minecraft:movement.basic": {},
+			"minecraft:navigation.walk": {
+				"avoid_portals": false,
+				"can_break_doors": true,
+				"is_amphibious": true,
+				"can_pass_doors": true
+			},
+			"minecraft:physics": {},
+			"minecraft:pushable": {
+				"is_pushable": true,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:collision_box": {
+				"width": 0.6,
+				"height": 1.9
+			},
+			"minecraft:despawn": {
+				"despawn_from_distance": {}
+			},
+			"minecraft:ambient_sound_interval": {
+				"value": 20,
+				"range": 12,
+				"event_name": "ambient"
+			},
+			"minecraft:behavior.nearest_attackable_target": {
+				"reselect_targets": true,
+				"must_see": true,
+				"within_radius": 7,
+				"entity_types": [
+					{
+						"filters": {
+							"test": "is_family",
+							"subject": "other",
+							"value": "player"
+						},
+						"max_dist": 7
+					}
+				],
+				"priority": 1
+			},
+			"minecraft:nameable": {},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"on_damage": {
+							"filters": {
+								"test": "has_damage",
+								"value": "fatal"
+							},
+							"event": "redead:start_death",
+							"target": "self"
+						},
+						"deals_damage": false
+					},
+					{
+						"on_damage": {
+							"filters": {
+								"test": "has_damage",
+								"value": "projectile"
+							}
+						},
+						"deals_damage": true,
+						"damage_multiplier": 0.35
+					}
+				]
+			},
+			"minecraft:entity_sensor": {
+				"sensor_range": 20,
+				"minimum_count": 1,
+				"maximum_count": 1,
+				"event_filters": {
+					"all_of": [
+						{
+							"test": "is_family",
+							"subject": "other",
+							"value": "redead"
+						},
+						{
+							"test": "distance_to_nearest_player",
+							"subject": "self",
+							"operator": ">=",
+							"value": 8
+						},
+						{
+							"test": "distance_to_nearest_player",
+							"subject": "self",
+							"operator": "<=",
+							"value": 15
+						}
+					]
+				},
+				"event": "redead:proximity_cleanup"
+			},
+			"minecraft:equipment": {
+				"table": "loot_tables/equipment/redead_boots.json",
+				"slot_drop_chance": [
+					{
+						"slot": "slot.armor.feet",
+						"drop_chance": 0
+					}
+				]
+			},
+			"minecraft:variant": {
+				"value": 0
+			},
+			"minecraft:experience_reward": {
+				"on_death": "query.last_hit_by_player?5:0"
+			}
+		},
+		"component_groups": {
+			"redead:resting": {
+				"minecraft:knockback_resistance": {
+					"value": 1
+				},
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						},
+						{
+							"deals_damage": false
+						}
+					]
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						},
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 12
+							},
+							"event": "redead:start_wandering"
+						}
+					]
+				}
+			},
+			"redead:wandering": {
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						}
+					]
+				},
+				"minecraft:behavior.look_at_player": {
+					"look_distance": 8,
+					"priority": 8
+				},
+				"minecraft:behavior.random_look_around": {
+					"priority": 9
+				},
+				"minecraft:behavior.melee_attack": {
+					"priority": 3,
+					"speed_multiplier": 0.2,
+					"track_target": true,
+					"reach_multiplier": 0.1
+				},
+				"minecraft:behavior.random_stroll": {
+					"priority": 7,
+					"speed_multiplier": 0.2
+				},
+				"minecraft:entity_sensor": {
+					"sensor_range": 3.2,
+					"minimum_count": 1,
+					"event_filters": {
+						"all_of": [
+							{
+								"test": "is_family",
+								"subject": "other",
+								"value": "player"
+							},
+							{
+								"test": "has_target",
+								"subject": "self",
+								"value": true
+							},
+							{
+								"test": "has_tag",
+								"subject": "other",
+								"operator": "!=",
+								"value": "redead_victim"
+							},
+							{
+								"test": "has_tag",
+								"subject": "other",
+								"operator": "!=",
+								"value": "redead_cooldown"
+							},
+							{
+								"test": "has_tag",
+								"subject": "other",
+								"operator": "!=",
+								"value": "redead_latched"
+							}
+						]
+					},
+					"event": "redead:pre_scream_event"
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						},
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": ">",
+								"value": 12
+							},
+							"event": "redead:start_resting"
+						}
+					]
+				}
+			},
+			"redead:screaming": {
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						}
+					]
+				},
+				"minecraft:timer": {
+					"time": 0.2,
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:start_approach"
+					}
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						}
+					]
+				}
+			},
+			"redead:approaching": {
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						}
+					]
+				},
+				"minecraft:behavior.look_at_player": {
+					"look_distance": 8,
+					"priority": 8
+				},
+				"minecraft:timer": {
+					"time": 6,
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:abort_attack"
+					}
+				},
+				"minecraft:behavior.melee_attack": {
+					"priority": 3,
+					"speed_multiplier": 0.3,
+					"track_target": true,
+					"reach_multiplier": 0.001
+				},
+				"minecraft:entity_sensor": {
+					"sensor_range": 1.3,
+					"minimum_count": 1,
+					"event_filters": {
+						"all_of": [
+							{
+								"test": "is_family",
+								"subject": "other",
+								"value": "player"
+							},
+							{
+								"test": "has_target",
+								"subject": "self",
+								"value": true
+							},
+							{
+								"test": "has_tag",
+								"subject": "other",
+								"operator": "!=",
+								"value": "redead_latched"
+							},
+							{
+								"test": "has_tag",
+								"subject": "other",
+								"operator": "!=",
+								"value": "redead_cooldown"
+							}
+						]
+					},
+					"event": "redead:start_latch"
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						},
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": ">",
+								"value": 7
+							},
+							"event": "redead:abort_attack"
+						}
+					]
+				}
+			},
+			"redead:latching_timer": {
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						}
+					]
+				},
+				"minecraft:timer": {
+					"time": 4,
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:stop_latch"
+					}
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						},
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": ">",
+								"value": 5
+							},
+							"event": "redead:stop_latch"
+						},
+						{
+							"filters": {
+								"test": "has_target",
+								"subject": "self",
+								"value": false
+							},
+							"event": "redead:stop_latch"
+						}
+					]
+				}
+			},
+			"redead:cooldown": {
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "fatal"
+								},
+								"event": "redead:start_death"
+							},
+							"deals_damage": false
+						},
+						{
+							"on_damage": {
+								"filters": {
+									"test": "has_damage",
+									"value": "projectile"
+								}
+							},
+							"deals_damage": true,
+							"damage_multiplier": 0.35
+						}
+					]
+				},
+				"minecraft:behavior.look_at_player": {
+					"look_distance": 8,
+					"priority": 8
+				},
+				"minecraft:behavior.random_look_around": {
+					"priority": 9
+				},
+				"minecraft:behavior.random_stroll": {
+					"priority": 3,
+					"speed_multiplier": 0.2
+				},
+				"minecraft:timer": {
+					"time": 3.5,
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:finish_cooldown"
+					}
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						},
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": ">",
+								"value": 8
+							},
+							"event": "redead:finish_cooldown"
+						}
+					]
+				}
+			},
+			"redead:downed": {
+				"minecraft:damage_sensor": {
+					"triggers": {
+						"deals_damage": false
+					}
+				},
+				"minecraft:collision_box": {
+					"width": 0.6,
+					"height": 1.9
+				},
+				"minecraft:timer": {
+					"time": 2.5,
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:despawn"
+					}
+				}
+			},
+			"redead:gibdo": {
+				"minecraft:variant": {
+					"value": 1
+				}
+			},
+			"redead:pre_scream": {
+				"minecraft:timer": {
+					"time": [
+						0.1,
+						1
+					],
+					"looping": false,
+					"time_down_event": {
+						"event": "redead:start_scream"
+					}
+				},
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"filters": {
+								"test": "distance_to_nearest_player",
+								"subject": "self",
+								"operator": "<=",
+								"value": 6
+							},
+							"event": "redead:slowness_aura"
+						}
+					]
+				}
+			},
+			"redead:despawn_group": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_tag",
+							"subject": "self",
+							"value": "initialized"
+						},
+						"queue_command": {
+							"command": [
+								"tag @a[r=16] remove redead_latched",
+								"tag @a[r=16] remove redead_victim",
+								"tag @a[r=16] remove redead_cooldown",
+								"inputpermission set @a[r=16] movement enabled"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "has_tag",
+							"subject": "self",
+							"operator": "!=",
+							"value": "initialized"
+						},
+						"queue_command": {
+							"command": [
+								"tag @s add initialized"
+							]
+						}
+					},
+					{
+						"add": {
+							"component_groups": [
+								"redead:resting"
+							]
+						},
+						"set_property": {
+							"88:redead_state": "resting"
+						}
+					},
+					{
+						"filters": {
+							"any_of": [
+								{
+									"test": "has_biome_tag",
+									"value": "desert"
+								},
+								{
+									"test": "has_biome_tag",
+									"value": "mesa"
+								},
+								{
+									"test": "has_biome_tag",
+									"value": "savanna"
+								}
+							]
+						},
+						"add": {
+							"component_groups": [
+								"redead:gibdo"
+							]
+						}
+					}
+				]
+			},
+			"redead:slowness_aura": {
+				"queue_command": {
+					"command": [
+						"effect @a[r=6, m=!c] slowness 2 0 true"
+					]
+				}
+			},
+			"redead:start_resting": {
+				"remove": {
+					"component_groups": [
+						"redead:wandering",
+						"redead:cooldown"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:resting"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "resting"
+				}
+			},
+			"redead:start_wandering": {
+				"remove": {
+					"component_groups": [
+						"redead:resting",
+						"redead:cooldown"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:wandering"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "wandering"
+				},
+				"queue_command": {
+					"command": [
+						"playsound redead.moan @a[r=12] ~ ~ ~"
+					]
+				}
+			},
+			"redead:start_scream": {
+				"remove": {
+					"component_groups": [
+						"redead:wandering",
+						"redead:pre_scream"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:screaming"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "screaming"
+				},
+				"queue_command": {
+					"command": [
+						"tag @p[r=5] add redead_victim",
+						"inputpermission set @p[r=5] movement disabled",
+						"execute as @s at @s run tp @s ~ ~ ~ facing @p",
+						"effect @a[r=5,m=!c] weakness 6 255 true",
+						"effect @a[r=5,m=!c] mining_fatigue 6 255 true",
+						"playsound redead.scream @a[r=12] ~ ~ ~"
+					]
+				}
+			},
+			"redead:pre_scream_event": {
+				"remove": {
+					"component_groups": [
+						"redead:wandering"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:pre_scream"
+					]
+				}
+			},
+			"redead:start_approach": {
+				"remove": {
+					"component_groups": [
+						"redead:screaming"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:approaching"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "approaching"
+				}
+			},
+			"redead:start_latch": {
+				"remove": {
+					"component_groups": [
+						"redead:approaching"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:latching_timer"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "latching"
+				},
+				"queue_command": {
+					"command": [
+						"execute as @s at @s unless entity @a[r=3, tag=redead_latched] run tag @s add successful_latch",
+						"execute as @s at @s if entity @s[tag=successful_latch] run tag @p[r=3] add redead_latched",
+						"execute as @s at @s if entity @s[tag=successful_latch] run tag @a[tag=redead_latched, r=3] remove redead_victim",
+						"execute as @s at @s if entity @s[tag=successful_latch] run inputpermission set @a[tag=redead_latched, r=3, m=!c] movement disabled",
+						"execute as @s at @s if entity @s[tag=successful_latch] run effect @a[tag=redead_latched, r=3, m=!c] weakness 4 255 true",
+						"execute as @s at @s if entity @s[tag=successful_latch] run effect @a[tag=redead_latched, r=3, m=!c] wither 4 3 true",
+						"execute as @s at @s if entity @s[tag=successful_latch] run effect @a[tag=redead_latched, r=3, m=!c] mining_fatigue 4 255 true",
+						"execute as @s at @s if entity @s[tag=successful_latch] run playsound redead.hump @a[r=9] ~ ~ ~",
+						"execute as @s at @s unless entity @s[tag=successful_latch] run event entity @s redead:abort_attack",
+						"tag @s remove successful_latch"
+					]
+				}
+			},
+			"redead:stop_latch": {
+				"remove": {
+					"component_groups": [
+						"redead:latching_timer"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:cooldown"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "wandering"
+				},
+				"queue_command": {
+					"command": [
+						"inputpermission set @a[tag=redead_latched] movement enabled",
+						"tag @a[tag=redead_latched] add redead_cooldown",
+						"scoreboard players set @a[tag=redead_cooldown] redead_timer 80",
+						"tag @a[tag=redead_latched] remove redead_latched",
+						"execute as @s at @s run tp @s ~ ~1 ~"
+					]
+				}
+			},
+			"redead:finish_cooldown": {
+				"remove": {
+					"component_groups": [
+						"redead:cooldown"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:wandering"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "wandering"
+				},
+				"queue_command": {
+					"command": [
+						"inputpermission set @a[tag=redead_victim] movement enabled",
+						"tag @a[tag=redead_victim] remove redead_victim",
+						"tag @a[tag=redead_cooldown] remove redead_cooldown"
+					]
+				}
+			},
+			"redead:abort_attack": {
+				"remove": {
+					"component_groups": [
+						"redead:approaching"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"redead:cooldown"
+					]
+				},
+				"set_property": {
+					"88:redead_state": "wandering"
+				},
+				"queue_command": {
+					"command": [
+						"inputpermission set @a[tag=redead_victim] movement enabled",
+						"tag @a[tag=redead_victim] add redead_cooldown",
+						"scoreboard players set @a[tag=redead_cooldown] redead_timer 80",
+						"tag @a[tag=redead_victim] remove redead_victim"
+					]
+				}
+			},
+			"redead:start_death": {
+				"sequence": [
+					{
+						"queue_command": {
+							"command": [
+								"inputpermission set @a[tag=redead_latched] movement enabled",
+								"inputpermission set @a[tag=redead_victim] movement enabled",
+								"tag @a[tag=redead_victim] remove redead_victim",
+								"tag @a[tag=redead_latched] remove redead_latched",
+								"tag @a[tag=redead_cooldown] remove redead_cooldown"
+							]
+						}
+					},
+					{
+						"remove": {
+							"component_groups": [
+								"redead:resting",
+								"redead:wandering",
+								"redead:screaming",
+								"redead:approaching",
+								"redead:latching_timer",
+								"redead:cooldown"
+							]
+						}
+					},
+					{
+						"set_property": {
+							"88:redead_state": "downed"
+						}
+					},
+					{
+						"add": {
+							"component_groups": [
+								"redead:downed"
+							]
+						}
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_variant",
+									"value": 1
+								},
+								{
+									"test": "distance_to_nearest_player",
+									"operator": "<=",
+									"value": 6
+								}
+							]
+						},
+						"queue_command": {
+							"command": [
+								"loot spawn ~ ~ ~ loot \"entities/Gibdo\""
+							]
+						}
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_variant",
+									"value": 0
+								},
+								{
+									"test": "distance_to_nearest_player",
+									"operator": "<=",
+									"value": 6
+								}
+							]
+						},
+						"queue_command": {
+							"command": [
+								"loot spawn ~ ~ ~ loot \"entities/Redead\""
+							]
+						}
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_biome_tag",
+									"value": "nether"
+								},
+								{
+									"test": "distance_to_nearest_player",
+									"operator": "<=",
+									"value": 6
+								}
+							]
+						},
+						"queue_command": {
+							"command": [
+								"loot spawn ~ ~ ~ loot \"entities/redead_nether_scrap\""
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "distance_to_nearest_player",
+							"operator": "<=",
+							"value": 6
+						},
+						"queue_command": {
+							"command": [
+								"summon xp_orb ~ ~ ~",
+								"summon xp_orb ~ ~ ~",
+								"summon xp_orb ~ ~ ~",
+								"summon xp_orb ~ ~ ~",
+								"summon xp_orb ~ ~ ~"
+							]
+						}
+					}
+				]
+			},
+			"redead:despawn": {
+				"sequence": [
+					{
+						"queue_command": {
+							"command": [
+								"inputpermission set @a[tag=redead_latched] movement enabled",
+								"inputpermission set @a[tag=redead_victim] movement enabled",
+								"tag @a[tag=redead_latched] remove redead_latched",
+								"tag @a[tag=redead_victim] remove redead_victim",
+								"tag @a[tag=redead_cooldown] remove redead_cooldown"
+							]
+						}
+					},
+					{
+						"add": {
+							"component_groups": [
+								"redead:despawn_group"
+							]
+						}
+					}
+				]
+			},
+			"redead:natural_spawn": {
+				"sequence": [
+					{
+						"filters": {
+							"none_of": [
+								{
+									"test": "has_biome_tag",
+									"value": "soulsand_valley"
+								}
+							]
+						},
+						"queue_command": {
+							"command": [
+								"execute as @s at @s if block ~1 ~0 ~ air if block ~2 ~0 ~ air if block ~3 ~0 ~ air if block ~1 ~1 ~ air if block ~2 ~1 ~ air if block ~3 ~1 ~ air run tag @s add x_open",
+								"execute as @s at @s if block ~-1 ~0 ~ air if block ~-2 ~0 ~ air if block ~-3 ~0 ~ air if block ~-1 ~1 ~ air if block ~-2 ~1 ~ air if block ~-3 ~1 ~ air run tag @s add nx_open",
+								"execute as @s at @s if block ~ ~0 ~1 air if block ~ ~0 ~2 air if block ~ ~0 ~3 air if block ~ ~1 ~1 air if block ~ ~1 ~2 air if block ~ ~1 ~3 air run tag @s add z_open",
+								"execute as @s at @s if block ~ ~0 ~-1 air if block ~ ~0 ~-2 air if block ~ ~0 ~-3 air if block ~ ~1 ~-1 air if block ~ ~1 ~-2 air if block ~ ~1 ~-3 air run tag @s add nz_open",
+								"execute as @s[tag=x_open, tag=z_open] run event entity @s redead:despawn",
+								"execute as @s[tag=x_open, tag=nz_open] run event entity @s redead:despawn",
+								"execute as @s[tag=nx_open, tag=z_open] run event entity @s redead:despawn",
+								"execute as @s[tag=nx_open, tag=nz_open] run event entity @s redead:despawn",
+								"execute as @s at @s if block ~ ~3 ~ air if block ~ ~4 ~ air if block ~ ~5 ~ air if block ~ ~6 ~ air if block ~ ~7 ~ air if block ~ ~8 ~ air if block ~ ~9 ~ air run event entity @s redead:despawn",
+								"tag @s remove x_open",
+								"tag @s remove nx_open",
+								"tag @s remove z_open",
+								"tag @s remove nz_open"
+							]
+						}
+					}
+				]
+			},
+			"redead:proximity_cleanup": {
+				"sequence": [
+					{
+						"queue_command": {
+							"command": [
+								"inputpermission set @a[rm=8, r=20] movement enabled",
+								"tag @a[rm=8, r=20] remove redead_latched",
+								"tag @a[rm=8, r=20] remove redead_victim",
+								"tag @a[rm=8, r=20] remove redead_cooldown"
+							]
+						}
+					}
+				]
+			},
+			"redead:cleanup_fail_safe": {
+				"sequence": [
+					{
+						"queue_command": {
+							"command": [
+								"tag @a[r=16, tag=redead_latched] remove redead_latched",
+								"tag @a[r=16, tag=redead_victim] remove redead_victim",
+								"tag @a[r=16, tag=redead_cooldown] remove redead_cooldown",
+								"inputpermission set @a[r=16] movement enabled"
+							]
+						}
+					}
+				]
+			}
+		}
+	}
+}

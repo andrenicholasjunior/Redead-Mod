@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "redead",
+  "version": "${version}",
+  "name": "ReDead",
+  "description": "A Fabric port of the ReDead creature from the user-provided Bedrock add-on.",
+  "authors": ["ReDead Java port contributors"],
+  "contact": {},
+  "license": "See CREDITS.md",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.andre.redead.ReDeadMod"
+    ],
+    "client": [
+      "net.andre.redead.client.ReDeadClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "geckolib": ">=5.5.7"
+  }
+}
